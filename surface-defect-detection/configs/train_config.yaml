@@ -1,0 +1,76 @@
+# Training Configuration
+
+# Data settings
+data:
+  root_dir: "data/raw"
+  train_csv: "data/raw/train_labels.csv"
+  val_csv: "data/raw/val_labels.csv"
+  test_csv: "data/raw/test_labels.csv"
+  image_size: [224, 224]
+  num_classes: 6
+  class_names:
+    - "Crazing"
+    - "Inclusion"
+    - "Patches"
+    - "Pitted_surface"
+    - "Rolled-in_scale"
+    - "Scratches"
+
+# Model settings
+model:
+  name: "resnet50"  # Options: baseline, resnet18, resnet50, efficientnet_b0, etc.
+  pretrained: true
+  freeze_backbone: false
+  dropout: 0.5
+
+# Training settings
+training:
+  batch_size: 32
+  num_epochs: 50
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  optimizer: "adam"  # Options: adam, sgd, adamw
+  scheduler: "cosine"  # Options: cosine, step, plateau
+  
+  # Loss function
+  loss: "cross_entropy"  # Options: cross_entropy, focal, label_smoothing
+  use_class_weights: true
+  
+  # Early stopping
+  early_stopping:
+    enabled: true
+    patience: 10
+    min_delta: 0.001
+  
+  # Gradient clipping
+  gradient_clip: 1.0
+  
+  # Mixed precision training
+  use_amp: true
+
+# Data augmentation
+augmentation:
+  enabled: true
+  horizontal_flip: 0.5
+  vertical_flip: 0.5
+  rotation: 30
+  brightness: 0.2
+  contrast: 0.2
+
+# Validation
+validation:
+  frequency: 1  # Validate every N epochs
+  metric: "f1"  # Metric to track for best model
+
+# Logging
+logging:
+  log_dir: "logs"
+  save_dir: "models"
+  experiment_name: "surface_defect_detection"
+  log_frequency: 10  # Log every N batches
+  
+# Misc
+seed: 42
+num_workers: 4
+pin_memory: true
+device: "cuda"  # cuda or cpu

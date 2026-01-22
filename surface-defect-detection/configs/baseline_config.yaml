@@ -1,0 +1,90 @@
+# Baseline Training Configuration
+# Two baselines: Simple CNN (Day 1) and ResNet18 (Real baseline)
+
+# Reproducibility
+seed: 42
+
+# Device
+device: 'cuda'  # 'cuda' or 'cpu'
+
+# Data configuration
+data:
+  root_dir: 'data/NEU-DET'
+  num_classes: 6
+  class_names: ['Crazing', 'Inclusion', 'Patches', 'Pitted_surface', 'Rolled-in_scale', 'Scratches']
+  img_size: 200
+  batch_size: 32
+  num_workers: 4
+  grayscale: true  # true for single-channel, false for RGB
+
+# Model configuration
+model:
+  # Baseline A: 'simple_cnn' (Day 1 sanity check)
+  # Baseline B: 'resnet18' (Real baseline - recommended)
+  name: 'resnet18'
+  pretrained: true
+  freeze_backbone: false
+  dropout: 0.3
+  in_channels: 1  # 1 for grayscale, 3 for RGB
+
+# Training hyperparameters
+training:
+  num_epochs: 50
+  
+  # Optimizer
+  optimizer:
+    type: 'adamw'  # 'adamw' (easier) or 'sgd' (sometimes better final accuracy)
+    lr: 0.0001  # 3e-4 for simple_cnn, 1e-4 for resnet18
+    weight_decay: 0.0001
+    momentum: 0.9  # Only for SGD
+  
+  # Learning rate scheduler
+  scheduler:
+    type: 'reduce_on_plateau'  # ReduceLROnPlateau on val loss
+    mode: 'min'
+    factor: 0.5
+    patience: 3
+    verbose: true
+  
+  # Loss function
+  loss:
+    type: 'cross_entropy'  # Start with standard CE
+    # Later try: 'focal' or 'label_smoothing' if imbalance is an issue
+  
+  # Early stopping (based on Macro F1 - PRIMARY METRIC)
+  early_stopping:
+    patience: 5
+    metric: 'f1_macro'  # Use Macro F1 to avoid easy-class domination
+    mode: 'max'
+  
+  # Mixed precision training
+  use_amp: false
+  
+  # Gradient clipping
+  grad_clip: null
+
+# Checkpointing
+checkpoint:
+  save_dir: 'models'
+  save_best_only: true
+  monitor: 'f1_macro'  # Save best model based on Macro F1
+  mode: 'max'
+
+# Metrics
+metrics:
+  # Production-style metrics that reveal failure modes
+  primary: 'f1_macro'  # Treats each defect class equally
+  track:
+    - 'accuracy'              # Standard top-1
+    - 'f1_macro'              # MOST IMPORTANT
+    - 'balanced_accuracy'     # Robust to imbalance
+    - 'precision_macro'
+    - 'recall_macro'
+    - 'per_class_metrics'     # Shows which defects are hard
+    - 'confusion_matrix'      # Shows which defects get mixed up
+
+# Logging
+logging:
+  log_dir: 'logs'
+  log_interval: 10
+  print_per_class: true  # Print per-class metrics each epoch
