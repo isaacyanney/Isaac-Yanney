@@ -1,4 +1,8 @@
+
 # Surface Defect Detection (End-to-End Computer Vision Case Study)
+
+> **Note:** Model checkpoints are not committed due to GitHub file size limits.
+> To reproduce results, run training to generate `runs/neu_defect_baseline/best.pt`.
 
 ## Overview
 
