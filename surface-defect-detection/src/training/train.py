@@ -156,7 +156,7 @@ def main():
         image_size=224,
         use_augmentation=True,
     )
-    loader_cfg = LoaderConfig(batch_size=32, num_workers=0, pin_memory=False, persistent_workers=False)
+    loader_cfg = LoaderConfig(batch_size=32, num_workers=2)
     train_cfg = TrainConfig(seed=dataset_cfg.seed)
 
     # --- Setup ---
