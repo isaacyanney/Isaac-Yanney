@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs and runtime output
+*.log
+logs/
+runs/
+outputs/
+
+# Machine-learning artifacts
+*.pt
+*.pth
+*.ckpt
+*.onnx
+models/*
+!models/.gitkeep
+
+# Local datasets and generated splits
+surface-defect-detection/data/raw/
+surface-defect-detection/data/processed/
+surface-defect-detection/data/NEU-DET/
+surface-defect-detection/data/_splits_backup/
