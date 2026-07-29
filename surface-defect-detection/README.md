@@ -1,436 +1,119 @@
-# Automated Surface Defect Detection
+# Confidence-Aware Visual Inspection
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+A practical computer-vision service for classifying six steel-surface defect types from the NEU dataset. The project combines model development with the operational work required to expose, run and troubleshoot an inference service.
 
-## Overview
+## Why this project matters
 
-Manual inspection of industrial surfaces (steel, fabric, manufactured parts) is slow, costly, and error-prone.
+The repository demonstrates more than model training. It shows how I approach a technical system from an operations perspective:
 
-This project builds an **end-to-end computer vision system** for automated surface defect detection using deep learning, emphasizing:
-- ✅ **Production-ready code structure**
-- ✅ **Robust baseline methodology** (Simple CNN → ResNet18)
-- ✅ **Senior-level metrics** (Macro F1, balanced accuracy, per-class analysis)
-- ✅ **Clean training/evaluation pipeline**
-- ✅ **Deployment-ready API**
+- reproducible configuration and seeded experiments
+- structured evaluation using macro F1, balanced accuracy and per-class metrics
+- documented API endpoints for health checks and predictions
+- request IDs and inference-time reporting for traceability
+- Docker packaging for a consistent runtime
+- clear setup, usage and troubleshooting documentation
 
----
+## Technology
 
-## Quick Start
+`Python 3.10+` · `PyTorch` · `FastAPI` · `Docker` · `scikit-learn` · `OpenCV` · `Git`
 
-```bash
-# Train Baseline A (Simple CNN)
-python run.py train --config configs/baseline_config.yaml
+## Defect classes
 
-# Train Baseline B (ResNet18)
-# Edit config: model.name = 'resnet18'
-python run.py train --config configs/baseline_config.yaml
+1. Crazing
+2. Inclusion
+3. Patches
+4. Pitted surface
+5. Rolled-in scale
+6. Scratches
 
-# Evaluate on test set
-python run.py eval \
-    --config configs/baseline_config.yaml \
-    --checkpoint models/resnet18_best.pth
-```
+## Repository map
 
-📖 **[Complete setup guide →](docs/CONSOLIDATED_STRUCTURE.md)**  
-⚡ **[Cheat sheet →](docs/CHEATSHEET.md)**
-
----
-
-## Problem Statement
-
-In manufacturing environments, surface defects lead to:
-- Increased production costs
-- Safety risks  
-- Reduced product quality
-
-**Project Goals:**
-- Detect surface defects from images
-- Classify defect types (6 classes)
-- Provide production-ready deployment system
-
----
-
-## Dataset
-
-### NEU Surface Defect Database
-
-This project uses the **NEU Surface Defect Database**, a widely-used benchmark dataset for industrial defect detection research.
-
-**Dataset Specifications:**
-- **Total Images:** 1,800 grayscale images (200×200 pixels)
-- **Classes:** 6 types of steel surface defects
-- **Distribution:** 300 images per class (balanced)
-- **Source:** Northeastern University (China)
-
-**Defect Types:**
-1. **Crazing** - Fine cracks on the surface
-2. **Inclusion** - Non-metallic materials in the steel
-3. **Patches** - Irregular surface patches
-4. **Pitted Surface** - Small depressions or cavities
-5. **Rolled-in Scale** - Scale pressed into surface during rolling
-6. **Scratches** - Linear surface damage
-
-**Why This Dataset?**
-- Reflects real-world manufacturing defects
-- Balanced classes allow fair model comparison
-- Standard benchmark in academic research
-- Moderate size suitable for iterative experimentation
-
-**Key Challenges:**
-- Grayscale images require robust feature extraction
-- Subtle differences between some defect types
-- Need for generalization to varying surface conditions
-- Real-time inference requirements for production
-
-📄 **[View detailed dataset documentation →](data/README.md)**
-
-**Dataset Handling:**
-- Data exploration and visualization
-- Handling class imbalance with weighted sampling
-- Reproducible preprocessing pipelines
-- Advanced augmentation strategies
-
----
-
-## Approach
-
-The project follows a **production-focused ML pipeline** that emphasizes real-world best practices:
-
-### 1. Data Exploration & Validation
-- Visual inspection of defect patterns
-- Integrity checks for corrupt/mislabeled images
-- Class distribution analysis with implications for metrics
-- Statistical analysis for normalization strategy
-- Data-driven augmentation recommendations
-
-📓 **[View data exploration notebook →](notebooks/01_data_exploration.ipynb)**
-
-### 2. Baseline Models (Start Simple, Establish Strong Reference)
-
-**Baseline Strategy:**
-- **Baseline A (Day 1)**: Simple CNN - sanity check pipeline, catch data issues
-- **Baseline B (Real)**: ResNet18 - strong performance fast, credible benchmark
-
-**Production-Grade Metrics:**
-- **Macro F1** (primary) - treats each defect class equally
-- Per-class Precision/Recall/F1 - reveals which defects are hard
-- Confusion Matrix - shows class mixing patterns
-- Balanced Accuracy - robust to imbalance
-
-> _"We select the best model by validation macro-F1 to avoid performance being dominated by easy classes."_
-
-📓 **[Train baseline models →](notebooks/02_baseline_models.ipynb)**  
-📖 **[Baseline strategy guide →](docs/BASELINE_STRATEGY.md)**  
-⚡ **[Quick reference →](docs/BASELINE_QUICKREF.md)**
-
-### 3. Model Development & Iteration
-- Transfer learning using pretrained backbones (ResNet, EfficientNet)
-- Advanced augmentation strategies (domain-specific)
-- Class imbalance handling (focal loss, class weights)
-- Ensemble methods for improved robustness
-
-### 4. Evaluation & Error Analysis
-
-**Metrics Used:**
-- **Accuracy** - Overall correctness (reference only, can hide imbalance)
-- **Macro F1** ⭐ - Primary metric: average F1 across all defect classes (fair to imbalanced data)
-- **Balanced Accuracy** - Robust to class imbalance, normalizes per-class performance
-- **Per-Class Metrics** - Precision, Recall, F1 per defect type (identify hard-to-detect defects)
-- **Confusion Matrix** - Shows which defects are confused with each other
-- **Selection Rule** - Best model = highest validation Macro F1 (not accuracy or loss)
-
-Additional Analysis:
-- Systematic failure case analysis
-- Identification of confusion patterns
-- Performance by defect type and severity
-- Test-time augmentation (TTA) for robustness
-
-### 5. Deployment
-- FastAPI REST API with async support
-- Dockerized service for reproducibility
-- Batch inference capabilities
-- Health checks and monitoring endpoints
-
----
-
-## Tech Stack
-- **Python 3.10+**
-- **PyTorch** - Deep learning framework
-- **OpenCV** - Image processing
-- **FastAPI** - REST API framework
-- **Docker** - Containerization
-- **NumPy, Pandas, Matplotlib** - Data analysis and visualization
-
----
-
-## Project Structure
-
-```
+```text
 surface-defect-detection/
-├── README.md                    # Project documentation
-├── requirements.txt             # Python dependencies
-├── setup.py                     # Package installation
-├── .gitignore                   # Git ignore rules
-├── Dockerfile                   # Docker container definition
-├── docker-compose.yml           # Multi-container orchestration
-│
-├── data/                        # Data directory (gitignored)
-│   ├── raw/                     # Original dataset
-│   ├── processed/               # Preprocessed data
-│   └── README.md                # Dataset documentation
-│
-├── notebooks/                   # Jupyter notebooks for exploration
-│   ├── 01_data_exploration.ipynb
-│   ├── 02_baseline_model.ipynb
-│   └── 03_error_analysis.ipynb
-│
-├── configs/                     # Configuration files
-│   ├── train_config.yaml        # Training configuration
-│   └── model_config.yaml        # Model architecture configuration
-│
-├── src/                         # Source code
-│   ├── __init__.py
-│   ├── data/                    # Data loading and preprocessing
-│   │   ├── __init__.py
-│   │   ├── dataset.py           # PyTorch Dataset classes
-│   │   ├── transforms.py        # Data augmentation
-│   │   └── download.py          # Dataset download utilities
-│   │
-│   ├── models/                  # Model architectures
-│   │   ├── __init__.py
-│   │   ├── baseline.py          # Baseline CNN
-│   │   ├── resnet.py            # Transfer learning models
-│   │   └── utils.py             # Model utilities
-│   │
-│   ├── training/                # Training logic
-│   │   ├── __init__.py
-│   │   ├── trainer.py           # Training loop
-│   │   ├── losses.py            # Custom loss functions
-│   │   └── metrics.py           # Evaluation metrics
-│   │
-│   ├── evaluation/              # Evaluation and analysis
-│   │   ├── __init__.py
-│   │   ├── evaluate.py          # Model evaluation
-│   │   └── visualize.py         # Visualization utilities
-│   │
-│   └── utils/                   # General utilities
-│       ├── __init__.py
-│       ├── config.py            # Configuration loading
-│       └── logging.py           # Logging setup
-│
-├── api/                         # FastAPI deployment
-│   ├── __init__.py
-│   ├── main.py                  # FastAPI application
-│   ├── schemas.py               # Request/response models
-│   └── inference.py             # Inference logic
-│
-├── models/                      # Saved model checkpoints (gitignored)
-│   └── .gitkeep
-│
-├── tests/                       # Unit tests
-│   ├── __init__.py
-│   ├── test_dataset.py
-│   ├── test_models.py
-│   └── test_api.py
-│
-└── scripts/                     # Training and evaluation scripts
-    ├── train.py                 # Main training script
-    ├── evaluate.py              # Model evaluation script
-    └── infer.py                 # Inference script
+├── configs/                 # reproducible training configuration
+├── src/training/            # datasets, models, training and evaluation
+├── src/api/app.py           # traceable FastAPI inference endpoint
+├── api/                     # alternative API implementation
+├── scripts/                 # training, evaluation and inference entry points
+├── docs/                    # architecture, metrics and workflow notes
+├── tests/                   # test modules
+├── Dockerfile
+└── docker-compose.yml
 ```
 
----
+The repository retains earlier implementations and working notes to show the development history. The current consolidated training code is under `src/training/`; the API implementation with request IDs and inference timing is `src/api/app.py`.
 
-## Getting Started
+## Quick start
 
-### Prerequisites
-- Python 3.10 or higher
-- CUDA-capable GPU (recommended)
-- Docker (for deployment)
+### Local setup
 
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/isaacyanney/Isaac-Yanney.git
-   cd Isaac-Yanney/surface-defect-detection
-   ```
-
-2. **Create virtual environment**
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
-
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Download dataset**
-   ```bash
-   python src/data/download.py
-   ```
-
----
-
-## Usage
-
-### 1. Data Exploration
-Explore the dataset using Jupyter notebooks:
 ```bash
-jupyter notebook notebooks/01_data_exploration.ipynb
+git clone https://github.com/isaacyanney/Isaac-Yanney.git
+cd Isaac-Yanney/surface-defect-detection
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-### 2. Training
-Train a model using the training script:
+On Windows, activate the environment with `.venv\Scripts\activate`.
+
+The NEU dataset and a trained checkpoint are required for training or prediction. Model checkpoints are intentionally not stored in the repository.
+
+### Train
+
 ```bash
-python scripts/train.py --config configs/train_config.yaml
+python run.py train --config configs/baseline_config.yaml
 ```
 
-### 3. Evaluation
-Evaluate trained model:
+### Evaluate
+
 ```bash
-python scripts/evaluate.py --model-path models/best_model.pth
+python run.py eval --config configs/baseline_config.yaml --checkpoint models/resnet18_best.pth
 ```
 
-### 4. Inference
-Run inference on new images:
+### Start an API implementation
+
 ```bash
-python scripts/infer.py --image path/to/image.jpg --model models/best_model.pth
+uvicorn api.main:app --host 0.0.0.0 --port 8000
 ```
 
-### 5. API Deployment
-Start the FastAPI server:
-```bash
-uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
-```
+Interactive documentation is available at `http://localhost:8000/docs`. The service can start without a checkpoint, but prediction requests require a compatible trained model.
 
-Access the API documentation at: `http://localhost:8000/docs`
+## API overview
 
-### 6. Docker Deployment
-Build and run with Docker:
-```bash
-docker build -t surface-defect-detection .
-docker run -p 8000:8000 surface-defect-detection
-```
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Service and model readiness |
+| `POST /predict` | Classify one uploaded image |
+| `POST /predict_batch` | Classify a small image batch |
+| `GET /classes` | Return supported defect classes |
 
-Or using docker-compose:
-```bash
-docker-compose up
-```
+The consolidated API under `src/api/app.py` adds a UUID `request_id` and measured `inference_ms` to each successful prediction.
 
----
+## Current status
 
-## Model Performance
+- Training, evaluation and API modules are implemented.
+- Docker and Compose definitions are included.
+- Configuration and metric-selection logic are documented.
+- A trained checkpoint is required to reproduce predictions.
+- Performance figures are not claimed here until a clean, reproducible evaluation run is committed.
 
-| Model | Accuracy | Precision | Recall | F1-Score |
-|-------|----------|-----------|--------|----------|
-| Baseline CNN | TBD | TBD | TBD | TBD |
-| ResNet50 | TBD | TBD | TBD | TBD |
-| EfficientNet | TBD | TBD | TBD | TBD |
+This status is intentionally explicit so that implemented functionality, required artifacts and future validation work are easy to distinguish.
 
-*Results will be updated after training*
+## Next improvements
 
----
+- consolidate the two API implementations into one supported entry point
+- add lightweight automated API tests that do not require a full checkpoint
+- pin a reproducible dependency set
+- publish a verified evaluation report and confusion matrix
+- add CI for formatting and test execution
 
-## API Endpoints
+## Operational lessons
 
-### POST /predict
-Predict defects in an uploaded image.
+This project reinforced the same principles that matter in IT support and technical operations: make system state visible, document dependencies, reproduce the environment, isolate failures and give users a clear path to resolution.
 
-**Request:**
-```json
-{
-  "image": "base64_encoded_image_string"
-}
-```
+## Author
 
-**Response:**
-```json
-{
-  "prediction": "defect_class",
-  "confidence": 0.95,
-  "bounding_box": [x, y, width, height],
-  "processing_time_ms": 45
-}
-```
-
----
-
-## Key Features
-
-- ✅ **End-to-end pipeline** from data to deployment
-- ✅ **Production-ready** FastAPI inference service
-- ✅ **Comprehensive evaluation** with multiple metrics
-- ✅ **Error analysis** to understand failure modes
-- ✅ **Docker support** for easy deployment
-- ✅ **Modular code** for easy experimentation
-- ✅ **Unit tests** for reliability
-
----
-
-## Future Improvements
-
-- [ ] Real-time video stream processing
-- [ ] Active learning for continuous improvement
-- [ ] Model quantization for edge deployment
-- [ ] Multi-defect detection (object detection approach)
-- [ ] Explainability (GradCAM, LIME)
-- [ ] Model monitoring and drift detection
-
----
-
-## Current Status
-
-🚧 **In progress**
-
-- Data exploration and baseline model implementation
-- Initial training and evaluation experiments
-
----
-
-## Next Steps
-
-- Improve model robustness with advanced augmentations
-- Compare multiple architectures
-- Add model monitoring and experiment tracking
-- Optimize inference performance
-
----
-
-## Motivation
-
-This project is designed to mirror **real-world computer vision work**:
-not just training a model, but building a system that can be deployed,
-evaluated, and improved over time.
-
----
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
----
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
----
-
-## Contact
-
-**Isaac Yanney**  
-AI & Computer Vision Engineer  
-GitHub: [@isaacyanney](https://github.com/isaacyanney)
-
----
-
-## Acknowledgments
-
-- Dataset: [Include dataset source and citation]
-- Inspired by real-world manufacturing challenges
-- Built with best practices for production ML systems
+**Isaac Lovelace Yanney**  
+IT Support & Technical Operations · AI Engineering  
+[LinkedIn](https://www.linkedin.com/in/isaac-lovelace-yanney/) · [Portfolio](https://isaacyanney.github.io)
