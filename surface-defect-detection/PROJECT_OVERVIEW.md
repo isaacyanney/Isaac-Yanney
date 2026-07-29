@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **Historical planning document.** This file records an earlier design phase and is preserved for project history. Statements such as “production-ready,” “senior-level,” and numerical “expected” performance are goals or planning assumptions—not verified deployment results. For the current, evidence-based project status and supported run instructions, start with the [project README](README.md).
+
 # Surface Defect Detection - Project Overview
 
 ## ✅ Project Created Successfully!
